@@ -149,6 +149,18 @@ export interface Decision {
   decided_at: string;
 }
 
+export interface Inbound {
+  id: string;
+  product_id: string;
+  supplier_id: string;
+  warehouse_id: string;
+  quantity: number;
+  ordered: string;
+  promised: string;
+  expected: string;
+  overdue: boolean;
+}
+
 export interface Impact {
   id: string;
   lost_revenue: number;

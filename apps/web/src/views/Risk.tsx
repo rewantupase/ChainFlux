@@ -9,10 +9,10 @@ import { useWorkspace } from "../context";
 import { percent, rupees, units, weekLabels } from "../format";
 
 const kinds = {
-  supplier: { icon: Factory, tint: "indigo", title: "Supplier outages" },
-  warehouse: { icon: Warehouse, tint: "orange", title: "Warehouse closures" },
-  port: { icon: Anchor, tint: "teal", title: "Network events" },
-  surge: { icon: TrendingUp, tint: "green", title: "Network events" },
+  supplier: { icon: Factory, title: "Supplier outages" },
+  warehouse: { icon: Warehouse, title: "Warehouse closures" },
+  port: { icon: Anchor, title: "Network events" },
+  surge: { icon: TrendingUp, title: "Network events" },
 } as const;
 
 /** One sentence comparing the two runs, including when the response backfires. */
@@ -43,7 +43,7 @@ export function Risk({ focus }: { focus?: string }) {
   return (
     <>
       <button type="button" className="card row mb-4" onClick={() => setPicking(true)}>
-        <Tile icon={kinds[scenario.kind].icon} tint={kinds[scenario.kind].tint} />
+        <Tile icon={kinds[scenario.kind].icon} />
         <span className="main">
           <span className="title">{scenario.name}</span>
           <span className="detail">{scenario.description}</span>
@@ -86,7 +86,7 @@ function ScenarioList({ onPick }: { onPick: (id: string) => void }) {
           .map((item) => (
             <Row
               key={item.id}
-              icon={<Tile icon={kinds[item.kind].icon} tint={kinds[item.kind].tint} />}
+              icon={<Tile icon={kinds[item.kind].icon} />}
               title={item.name}
               onClick={() => onPick(item.id)}
             />
@@ -115,8 +115,8 @@ function Result({ data }: { data: Simulation }) {
 
   return (
     <>
-      <div className="card pad mb-4">
-        <p className="text-xl font-bold">{verdict(without, response)}</p>
+      <div className="card black pad mb-4">
+        <p className="text-2xl font-medium leading-tight tracking-[-0.035em]">{verdict(without, response)}</p>
         <p className="dim mt-1">Response: {data.scenario.response}</p>
       </div>
       <div className="metrics">
@@ -151,8 +151,8 @@ function Result({ data }: { data: Simulation }) {
             labels={weekLabels(catalog.as_of, data.baseline_fill.length)}
             series={[
               { name: "No disruption", color: "var(--chart-context)", values: data.baseline_fill },
-              { name: "No response", color: "var(--chart-2)", values: without.fill },
-              { name: "With response", color: "var(--chart-1)", values: response.fill },
+              { name: "No response", color: "var(--chart-1)", values: without.fill },
+              { name: "With response", color: "var(--chart-2)", values: response.fill },
             ]}
             shade={{
               from: data.start_week,
@@ -182,7 +182,7 @@ function Result({ data }: { data: Simulation }) {
                       <span className="font-medium">{product(item.id).name}</span>
                       <span className="num">{rupees(item.lost_revenue)}</span>
                     </span>
-                    <Bar share={item.lost_revenue / most} color="var(--chart-2)" />
+                    <Bar share={item.lost_revenue / most} color="var(--chart-1)" />
                   </span>
                 </button>
               ))
@@ -201,7 +201,7 @@ function Result({ data }: { data: Simulation }) {
                       <span className="font-medium">{warehouse(item.id).name}</span>
                       <span className="num">{rupees(item.lost_revenue)}</span>
                     </span>
-                    <Bar share={item.lost_revenue / mostSite} color="var(--chart-2)" />
+                    <Bar share={item.lost_revenue / mostSite} color="var(--chart-1)" />
                   </div>
                 </div>
               ))

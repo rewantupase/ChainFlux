@@ -152,6 +152,18 @@ class SuppliersOut(Schema):
     suppliers: list[SupplierScoreOut]
 
 
+class InboundOut(Schema):
+    id: str
+    product_id: str
+    supplier_id: str
+    warehouse_id: str
+    quantity: int
+    ordered: date
+    promised: date
+    expected: date = Field(description="Promised date plus the supplier's average delay.")
+    overdue: bool
+
+
 class NeedOut(Schema):
     product_id: str
     quantity: int

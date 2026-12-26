@@ -1,10 +1,12 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
 
 export interface Series {
   name: string;
   color: string;
   /** null leaves a gap, so history and forecast can share one axis. */
   values: (number | null)[];
+  /** Fade a tint of the colour below the line. */
+  area?: boolean;
 }
 
 /** Round tick values from `min` that reach `highest` in at most five steps. */
@@ -14,6 +16,36 @@ export function axisTicks(min: number, highest: number): number[] {
   const step = ([1, 2, 5, 10].find((s) => s * base * 5 >= span * 0.9999) ?? 10) * base;
   const count = Math.ceil(span / step - 1e-6);
   return Array.from({ length: count + 1 }, (_, i) => min + i * step);
+}
+
+/** Smooth path through the points that never overshoots them (monotone cubic). */
+export function curvePath(points: [number, number][]): string {
+  const first = points[0];
+  if (!first) {
+    return "";
+  }
+  const slopes = points.slice(1).map(([x, y], i) => {
+    const [px, py] = points[i] as [number, number];
+    return (y - py) / (x - px);
+  });
+  const tangents = points.map((_, i) => {
+    const before = slopes[i - 1];
+    const after = slopes[i];
+    if (before === undefined || after === undefined) {
+      return before ?? after ?? 0;
+    }
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  let path = `M${first[0].toFixed(1)} ${first[1].toFixed(1)}`;
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1] as [number, number];
+    const [x1, y1] = points[i] as [number, number];
+    const third = (x1 - x0) / 3;
+    const c0 = y0 + third * (tangents[i - 1] ?? 0);
+    const c1 = y1 - third * (tangents[i] ?? 0);
+    path += `C${[x0 + third, c0, x1 - third, c1, x1, y1].map((n) => n.toFixed(1)).join(" ")}`;
+  }
+  return path;
 }
 
 function linePath(points: ([number, number] | null)[]): string {
@@ -54,6 +86,7 @@ export function LineChart({
   height?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const gradient = useId();
   const [width, setWidth] = useState(340);
   const [active, setActive] = useState<number | null>(null);
 
@@ -168,13 +201,33 @@ export function LineChart({
             </text>
           ))}
           {bandPath ? <path d={bandPath} fill="var(--chart-2)" opacity={0.16} /> : null}
+          {series
+            .filter((s) => s.area)
+            .map((s, index) => {
+              const points = place(s.values).filter((p) => p !== null);
+              const floor = height - bottom;
+              return (
+                <g key={s.name}>
+                  <linearGradient id={`${gradient}-${index}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={s.color} stopOpacity={0.17} />
+                    <stop offset="1" stopColor={s.color} stopOpacity={0} />
+                  </linearGradient>
+                  <path
+                    d={`${curvePath(points)}L${points.at(-1)?.[0]} ${floor}L${points[0]?.[0]} ${floor}Z`}
+                    fill={`url(#${gradient}-${index})`}
+                  />
+                </g>
+              );
+            })}
           {series.map((s) => (
             <path
               key={s.name}
-              d={linePath(place(s.values))}
+              className="line"
+              pathLength={1}
+              d={curvePath(place(s.values).filter((p) => p !== null))}
               fill="none"
               stroke={s.color}
-              strokeWidth={2}
+              strokeWidth={2.2}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -195,7 +248,7 @@ export function LineChart({
                   cy={y(s.value)}
                   r={5}
                   fill={s.color}
-                  stroke="var(--card)"
+                  stroke="var(--card-solid)"
                   strokeWidth={2}
                 />
               ))}
@@ -288,7 +341,7 @@ export function Spark({ values }: { values: number[] }) {
   return (
     <svg className="spark" viewBox="0 0 72 30" aria-hidden="true">
       <path
-        d={linePath(points)}
+        d={curvePath(points)}
         fill="none"
         stroke="var(--chart-1)"
         strokeWidth={2}
@@ -299,7 +352,7 @@ export function Spark({ values }: { values: number[] }) {
   );
 }
 
-export function Bar({ share, color = "var(--chart-1)" }: { share: number; color?: string }) {
+export function Bar({ share, color = "var(--chart-2)" }: { share: number; color?: string }) {
   return (
     <div className="bar" aria-hidden="true">
       <i style={{ width: `${Math.min(100, Math.max(0, share * 100))}%`, background: color }} />

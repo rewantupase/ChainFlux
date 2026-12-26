@@ -4,7 +4,7 @@ import type { Brief, Run } from "./api/types";
 import { rankBriefs } from "./ask";
 import { change, localDate, rupees, toCsv, weekLabels } from "./format";
 import { isSectionId, sectionFromHash, sectionIds, sections } from "./sections";
-import { axisTicks } from "./components/charts";
+import { axisTicks, curvePath } from "./components/charts";
 import { verdict } from "./views/Risk";
 
 const brief = (id: string, question: string, keywords: string[]): Brief => ({
@@ -71,6 +71,18 @@ describe("chart axis", () => {
     expect(axisTicks(0, 1100)).toEqual([0, 500, 1000, 1500]);
     expect(axisTicks(0, 1)).toHaveLength(6);
     expect(axisTicks(0.8, 1).at(-1)).toBeCloseTo(1);
+  });
+});
+
+describe("smooth lines", () => {
+  it("passes through every point without overshooting a peak", () => {
+    const path = curvePath([
+      [0, 10],
+      [10, 0],
+      [20, 10],
+    ]);
+    expect(path).toBe("M0.0 10.0C3.3 6.7 6.7 0.0 10.0 0.0C13.3 0.0 16.7 6.7 20.0 10.0");
+    expect(curvePath([])).toBe("");
   });
 });
 

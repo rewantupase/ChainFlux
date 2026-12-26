@@ -27,17 +27,16 @@ export interface Section {
   /** Short name for the tab bar. */
   tab: string;
   icon: LucideIcon;
-  tint: string;
 }
 
 export const sections: readonly Section[] = [
-  { id: "command-center", title: "Command Center", tab: "Home", icon: House, tint: "blue" },
-  { id: "demand-intelligence", title: "Demand", tab: "Demand", icon: TrendingUp, tint: "green" },
-  { id: "inventory-intelligence", title: "Inventory", tab: "Stock", icon: Boxes, tint: "orange" },
-  { id: "supplier-intelligence", title: "Suppliers", tab: "Suppliers", icon: Truck, tint: "indigo" },
-  { id: "procurement-studio", title: "Procurement", tab: "Buy", icon: ShoppingCart, tint: "pink" },
-  { id: "risk-simulation", title: "Risk Lab", tab: "Risk", icon: ShieldAlert, tint: "red" },
-  { id: "ai-decision-workspace", title: "Ask ChainFlux", tab: "Ask", icon: Sparkles, tint: "purple" },
+  { id: "command-center", title: "Command Center", tab: "Home", icon: House },
+  { id: "demand-intelligence", title: "Demand", tab: "Demand", icon: TrendingUp },
+  { id: "inventory-intelligence", title: "Inventory", tab: "Stock", icon: Boxes },
+  { id: "supplier-intelligence", title: "Suppliers", tab: "Suppliers", icon: Truck },
+  { id: "procurement-studio", title: "Procurement", tab: "Buy", icon: ShoppingCart },
+  { id: "risk-simulation", title: "Risk Lab", tab: "Risk", icon: ShieldAlert },
+  { id: "ai-decision-workspace", title: "Ask ChainFlux", tab: "Ask", icon: Sparkles },
 ];
 
 export function isSectionId(value: string): value is SectionId {

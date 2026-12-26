@@ -46,6 +46,10 @@ export function weekLabels(start: string, count: number): string[] {
   });
 }
 
+export function shortDate(text: string): string {
+  return localDate(text).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
 export function longDate(text: string): string {
   return localDate(text).toLocaleDateString("en-GB", {
     weekday: "long",

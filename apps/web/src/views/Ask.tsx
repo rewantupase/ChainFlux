@@ -66,10 +66,10 @@ function Thread({ briefs, focus }: { briefs: Brief[]; focus?: string }) {
             className="flex flex-col gap-3"
           >
             <p className="bubble mine">{turn.question}</p>
-            <div className="bubble theirs">
+            <div className="card bubble theirs">
               {turn.brief ? (
                 <>
-                  <p className="text-lg font-semibold">{turn.brief.answer}</p>
+                  <p className="text-[21px] font-medium leading-snug tracking-[-0.03em]">{turn.brief.answer}</p>
                   <ul className="mt-3 grid list-disc gap-1.5 pl-5">
                     {turn.brief.points.map((point) => (
                       <li key={point}>{point}</li>
@@ -81,7 +81,7 @@ function Thread({ briefs, focus }: { briefs: Brief[]; focus?: string }) {
                       <button
                         key={item.label}
                         type="button"
-                        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl bg-(--fill) px-4 text-[15px]"
+                        className="proof"
                         onClick={() => go(item.section)}
                       >
                         <span>{item.label}</span>

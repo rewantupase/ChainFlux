@@ -37,7 +37,7 @@ export function Suppliers({ focus }: { focus?: string }) {
           const weak = data.suppliers.filter((item) => item.tier === "at_risk");
           return (
             <>
-              <div className="metrics" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+              <div className="metrics pair">
                 <Metric
                   label="Orders on time"
                   value={percent(data.on_time_rate)}
@@ -71,7 +71,7 @@ export function Suppliers({ focus }: { focus?: string }) {
                           </span>
                           <span className="flex items-center gap-3">
                             <TierBadge tier={item.tier} />
-                            <span className="num w-7 text-right text-xl font-bold">
+                            <span className="num w-8 text-right text-2xl font-medium tracking-[-0.04em]">
                               {Math.round(item.score)}
                             </span>
                           </span>

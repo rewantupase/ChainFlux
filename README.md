@@ -1,6 +1,6 @@
 # ChainFlux
 
-Supply chain planning in one app: forecast demand, find stock about to run out, plan purchases inside a budget, and test disruptions before they happen. The interface follows iOS conventions and works on phones, tablets and desktops, in light and dark.
+Supply chain planning in one app: forecast demand, find stock about to run out, plan purchases inside a budget, and test disruptions before they happen. The interface is frosted glass over rendered stone shapes, mostly black and white with one violet accent, and works on phones, tablets and desktops, in light and dark.
 
 The demo company, NovaMart, is fictional. Its records are generated from a fixed seed. Every figure in the app is computed from those records by the engines below.
 

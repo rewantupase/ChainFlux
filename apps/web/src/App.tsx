@@ -1,14 +1,16 @@
-import { Bell, CircleCheck, Ellipsis, Search, Settings2 } from "lucide-react";
+import { Bell, CircleCheck, Ellipsis, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { listDecisions, removeDecision, saveDecision } from "./api/client";
 import type { Catalog, Decision, Overview } from "./api/types";
 import { useApi } from "./api/useApi";
+import sculpture from "./assets/sculpture.webp";
 import { applyAppearance, readAppearance } from "./appearance";
 import { MoreSheet, SearchSheet, SettingsSheet } from "./components/Panels";
-import { Loaded, Sheet, Tile } from "./components/ui";
+import { Loaded, Sheet } from "./components/ui";
 import { lookup, type Workspace, WorkspaceProvider } from "./context";
 import { longDate } from "./format";
+import { usePointerLight } from "./usePointerLight";
 import { getSection, isSectionId, type SectionId, sectionFromHash, sections } from "./sections";
 import { Ask } from "./views/Ask";
 import { Demand } from "./views/Demand";
@@ -17,6 +19,8 @@ import { Inventory } from "./views/Inventory";
 import { Procurement } from "./views/Procurement";
 import { Risk } from "./views/Risk";
 import { Suppliers } from "./views/Suppliers";
+
+const shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 type Panel = "search" | "alerts" | "more" | "settings";
 
@@ -41,8 +45,9 @@ export function App() {
   const catalog = useApi<Catalog>("/api/catalog");
   if (!catalog.data) {
     return (
-      <div className="content pt-16">
-        <h1 className="large-title mb-5">ChainFlux</h1>
+      <div className="content relative pt-16">
+        <div className="stage -z-10" aria-hidden="true" />
+        <h1 className="mb-5 text-4xl font-medium tracking-[-0.045em]">ChainFlux</h1>
         <Loaded state={catalog} height={420}>
           {() => null}
         </Loaded>
@@ -63,6 +68,7 @@ function Main({ catalog }: { catalog: Catalog }) {
   const [toast, setToast] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [appearance, setAppearance] = useState(readAppearance);
+  usePointerLight();
   const page = useRef<HTMLDivElement>(null);
   const alerts = useApi<Overview>("/api/overview").data?.alerts ?? [];
   const section = getSection(place.section);
@@ -163,67 +169,80 @@ function Main({ catalog }: { catalog: Catalog }) {
 
   return (
     <WorkspaceProvider value={workspace}>
+      <div className="stage" aria-hidden="true" />
       <div className="shell">
         <nav className="sidebar" aria-label="Sections">
-          <div className="flex items-center gap-3 px-2.5 pb-5">
+          <div className="flex items-center gap-3 px-1.5 pt-1 pb-6">
             <Logo />
             <span>
-              <strong className="block leading-tight">ChainFlux</strong>
-              <span className="dim small">{catalog.workspace.name}</span>
+              <strong className="text-lg font-medium tracking-[-0.03em]">ChainFlux</strong>
             </span>
           </div>
-          {sections.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className="side-link"
-              aria-current={item.id === section.id ? "page" : undefined}
-              onClick={(event) => {
-                event.preventDefault();
-                go(item.id);
-              }}
-            >
-              <Tile icon={item.icon} tint={item.tint} />
-              {item.title}
-            </a>
-          ))}
-          <button type="button" className="side-link mt-auto" onClick={() => setPanel("settings")}>
-            <Tile icon={Settings2} tint="gray" />
-            Settings
+          <div
+            className="side-links"
+            style={{ "--index": sections.indexOf(section) } as React.CSSProperties}
+          >
+            <i className="thumb" />
+            {sections.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="side-link"
+                aria-current={item.id === section.id ? "page" : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  go(item.id);
+                }}
+              >
+                <item.icon size={19} strokeWidth={1.8} aria-hidden="true" />
+                {item.title}
+              </a>
+            ))}
+          </div>
+          <button type="button" className="owner" onClick={() => setPanel("settings")}>
+            <img src={sculpture} alt="" width={64} height={64} />
+            <strong className="font-medium">{catalog.workspace.name}</strong>
+            <span className="dim small">Settings</span>
           </button>
         </nav>
 
         <div
           ref={page}
-          className="page"
-          onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 44)}
+          className={`page${scrolled ? " scrolled" : ""}`}
+          onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 24)}
         >
-          <div className={`navbar${scrolled ? " scrolled" : ""}`}>
-            <strong aria-hidden="true">{section.title}</strong>
+          <header className="topbar">
+            <h1>{section.title}</h1>
             <div className="actions">
+              <button type="button" className="pill" onClick={() => setPanel("search")}>
+                <i>
+                  <Search size={18} aria-hidden="true" />
+                </i>
+                Search
+                <span className="dim ml-6">{shortcut}</span>
+              </button>
               <button
                 type="button"
-                className="icon-button"
+                className="orb search"
                 aria-label="Search"
                 onClick={() => setPanel("search")}
               >
-                <Search size={22} aria-hidden="true" />
+                <Search size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
-                className="icon-button"
+                className="orb solid"
                 aria-label={`Alerts, ${urgent} critical`}
                 onClick={() => setPanel("alerts")}
               >
-                <Bell size={22} aria-hidden="true" />
+                <Bell size={20} aria-hidden="true" />
                 {urgent ? <span className="count">{urgent}</span> : null}
               </button>
             </div>
-          </div>
+          </header>
           <main className="content">
-            <h1 className="large-title">{section.title}</h1>
             <p className="subtitle">
-              {catalog.workspace.name} · {longDate(catalog.as_of)} · Fictional data
+              {catalog.workspace.name}, {longDate(catalog.as_of)}. Fictional data.
             </p>
             <div key={place.visit} className="view">
               <View focus={place.focus} />
@@ -231,7 +250,12 @@ function Main({ catalog }: { catalog: Catalog }) {
           </main>
         </div>
 
-        <nav className="tabbar" aria-label="Tabs">
+        <nav
+          className="tabbar"
+          aria-label="Tabs"
+          style={{ "--index": tabs.includes(section.id) ? tabs.indexOf(section.id) : 4 } as React.CSSProperties}
+        >
+          <i className="thumb" />
           {tabs.map((id) => {
             const item = getSection(id);
             return (
@@ -239,13 +263,14 @@ function Main({ catalog }: { catalog: Catalog }) {
                 key={id}
                 href={`#${id}`}
                 className="tab"
+                data-active={id === section.id}
                 aria-current={id === section.id ? "page" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
                   go(id);
                 }}
               >
-                <item.icon size={23} aria-hidden="true" />
+                <item.icon size={21} strokeWidth={1.9} aria-hidden="true" />
                 {item.tab}
               </a>
             );
@@ -256,7 +281,7 @@ function Main({ catalog }: { catalog: Catalog }) {
             data-active={!tabs.includes(section.id)}
             onClick={() => setPanel("more")}
           >
-            <Ellipsis size={23} aria-hidden="true" />
+            <Ellipsis size={21} strokeWidth={1.9} aria-hidden="true" />
             More
           </button>
         </nav>
@@ -284,7 +309,7 @@ function Main({ catalog }: { catalog: Catalog }) {
       <div role="status">
         {toast ? (
           <div className="toast" popover="manual" ref={(element) => element?.showPopover()}>
-            <CircleCheck size={20} color="var(--tint)" aria-hidden="true" />
+            <CircleCheck size={20} color="#b0a5ff" aria-hidden="true" />
             {toast}
           </div>
         ) : null}
@@ -296,7 +321,7 @@ function Main({ catalog }: { catalog: Catalog }) {
 function Logo() {
   return (
     <svg width="40" height="40" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect width="32" height="32" rx="7.5" fill="#0A6CFF" />
+      <rect width="32" height="32" rx="7.5" fill="#0C0C0F" />
       <path
         d="M7 20.5h4.2c2.6 0 3.2-9 6-9H25"
         stroke="#fff"
@@ -304,7 +329,7 @@ function Logo() {
         strokeLinecap="round"
       />
       <circle cx="7.5" cy="20.5" r="2.7" fill="#fff" />
-      <circle cx="24.5" cy="11.5" r="2.7" fill="#fff" />
+      <circle cx="24.5" cy="11.5" r="2.7" fill="#8F80FF" />
     </svg>
   );
 }

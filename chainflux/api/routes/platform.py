@@ -232,6 +232,29 @@ def procurement(
     }
 
 
+@router.get("/inbound", response_model=list[out.InboundOut])
+def inbound(data: DatasetDep) -> list[dict[str, object]]:
+    delays = {s.supplier_id: s.average_delay_days for s in score_suppliers(data)}
+    rows = [
+        {
+            "id": order.id,
+            "product_id": order.product_id,
+            "supplier_id": order.supplier_id,
+            "warehouse_id": order.warehouse_id,
+            "quantity": order.quantity,
+            "ordered": order.ordered,
+            "promised": order.promised,
+            "expected": max(
+                data.as_of, order.promised + timedelta(days=round(delays[order.supplier_id]))
+            ),
+            "overdue": order.promised < data.as_of,
+        }
+        for order in data.orders
+        if order.received is None
+    ]
+    return sorted(rows, key=lambda row: (row["expected"], row["id"]))
+
+
 def _run_out(result: SimulationResult) -> dict[str, object]:
     return {
         "service": result.scenario_service,

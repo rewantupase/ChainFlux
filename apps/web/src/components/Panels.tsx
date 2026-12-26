@@ -69,7 +69,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
               {makers.map((item) => (
                 <Row
                   key={item.id}
-                  icon={<Tile icon={Building2} tint="indigo" />}
+                  icon={<Tile icon={Building2} />}
                   title={item.name}
                   detail={item.city}
                   onClick={() => open("supplier-intelligence", item.id)}
@@ -78,7 +78,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
               {places.map((item) => (
                 <Row
                   key={item.id}
-                  icon={<Tile icon={Warehouse} tint="orange" />}
+                  icon={<Tile icon={Warehouse} />}
                   title={item.name}
                   detail="Warehouse"
                   onClick={() => open("ai-decision-workspace", `warehouse-${item.id}`)}
@@ -93,7 +93,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
               {answers.map((item) => (
                 <Row
                   key={item.id}
-                  icon={<Tile icon={MessageCircleQuestion} tint="purple" />}
+                  icon={<Tile icon={MessageCircleQuestion} />}
                   title={item.question}
                   onClick={() => open("ai-decision-workspace", item.id)}
                 />
@@ -107,7 +107,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
               {pages.map((item) => (
                 <Row
                   key={item.id}
-                  icon={<Tile icon={item.icon} tint={item.tint} />}
+                  icon={<Tile icon={item.icon} />}
                   title={item.title}
                   onClick={() => open(item.id)}
                 />
@@ -139,7 +139,7 @@ export function MoreSheet({
           .map((item) => (
             <Row
               key={item.id}
-              icon={<Tile icon={item.icon} tint={item.tint} />}
+              icon={<Tile icon={item.icon} />}
               title={item.title}
               onClick={() => {
                 onClose();
@@ -148,7 +148,7 @@ export function MoreSheet({
             />
           ))}
         <Row
-          icon={<Tile icon={Settings2} tint="gray" />}
+          icon={<Tile icon={Settings2} />}
           title="Settings"
           onClick={() => {
             onClose();
@@ -251,7 +251,7 @@ function HealthRows() {
         />
       ) : null}
       <button type="button" className="row" onClick={() => setAttempt((value) => value + 1)}>
-        <span style={{ color: "var(--tint)" }}>Check again</span>
+        <span style={{ color: "var(--accent-text)" }}>Check again</span>
       </button>
     </div>
   );

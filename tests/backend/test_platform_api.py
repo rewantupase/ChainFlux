@@ -58,6 +58,15 @@ def test_warehouse_history_adds_up_to_the_total(client: TestClient, catalog: dic
     assert total == [sum(week) for week in zip(*parts, strict=True)]
 
 
+def test_inbound_lists_every_open_order_in_arrival_order(client: TestClient, catalog: dict) -> None:
+    rows = client.get("/api/inbound").json()
+    suppliers = client.get("/api/suppliers").json()["suppliers"]
+    assert len(rows) == sum(s["open_orders"] for s in suppliers)
+    assert sum(r["overdue"] for r in rows) == sum(s["overdue_orders"] for s in suppliers)
+    assert [r["expected"] for r in rows] == sorted(r["expected"] for r in rows)
+    assert all(r["expected"] >= catalog["as_of"] for r in rows)
+
+
 def test_simulation_returns_both_responses(client: TestClient) -> None:
     body = client.get("/api/simulation", params={"scenario": "port", "weeks": 6}).json()
     assert (

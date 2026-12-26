@@ -86,7 +86,7 @@ export function Inventory({ focus }: { focus?: string }) {
           );
           return (
             <>
-              <div className="metrics" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+              <div className="metrics pair">
                 <Metric
                   label="Stock on hand"
                   value={rupees(here.reduce((sum, item) => sum + item.value, 0))}
@@ -197,7 +197,7 @@ function LineDetail({ line, level }: { line: StockLine; level: number }) {
         <div className="relative pt-7 pb-7">
           <div className="stack" aria-hidden="true" style={{ background: "var(--fill)" }}>
             <i style={{ width: mark(line.on_hand), background: "var(--chart-1)" }} />
-            <i style={{ width: mark(line.on_order), background: "var(--chart-1)", opacity: 0.45 }} />
+            <i style={{ width: mark(line.on_order), background: "var(--chart-2)" }} />
           </div>
           <span
             className="absolute top-5 h-7 w-0.5"

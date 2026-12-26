@@ -85,7 +85,7 @@ export function Procurement() {
           );
           return (
             <>
-              <div className="card pad mb-6">
+              <div className="card black pad mb-5">
                 <div className="flex items-start gap-3">
                   {full ? (
                     <CircleCheck className="flex-none" color="var(--green)" aria-hidden="true" />
@@ -93,7 +93,7 @@ export function Procurement() {
                     <CircleAlert className="flex-none" color="var(--red)" aria-hidden="true" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-xl font-bold">
+                    <p className="text-2xl font-medium leading-tight tracking-[-0.035em]">
                       {full
                         ? `Everything is covered for ${rupees(plan.total_cost)}`
                         : plan.status === "budget_infeasible"

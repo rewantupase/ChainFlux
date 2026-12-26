@@ -109,7 +109,7 @@ function ForecastDetail({ productId }: { productId: string }) {
                   label="Weekly units, last 52 weeks and 12-week forecast"
                   labels={weekLabels(data.history_start, data.history.length + data.mean.length)}
                   series={[
-                    { name: "Actual", color: "var(--chart-1)", values: [...data.history, ...none] },
+                    { name: "Actual", color: "var(--chart-1)", values: [...data.history, ...none], area: true },
                     { name: "Forecast", color: "var(--chart-2)", values: [...gap, ...data.mean] },
                     {
                       name: "Last year",
@@ -125,7 +125,7 @@ function ForecastDetail({ productId }: { productId: string }) {
                   format={units}
                 />
               </div>
-              <div className="metrics" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+              <div className="metrics pair">
                 <Metric
                   label="Next 4 weeks"
                   value={units(data.mean.slice(0, 4).reduce((a, b) => a + b, 0))}

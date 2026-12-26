@@ -50,28 +50,32 @@ export function Group({
   );
 }
 
-export function Tile({ icon: Icon, tint }: { icon: LucideIcon; tint: string }) {
+export function Tile({ icon: Icon, tint }: { icon: LucideIcon; tint?: string }) {
   return (
     <span className="tile" data-tint={tint} aria-hidden="true">
-      <Icon size={19} strokeWidth={2.2} />
+      <Icon size={19} strokeWidth={1.9} />
     </span>
   );
 }
 
-const categoryIcons: Record<string, [LucideIcon, string]> = {
-  Phones: [Smartphone, "blue"],
-  Computing: [Laptop, "gray"],
-  Television: [Tv, "indigo"],
-  Audio: [Headphones, "pink"],
-  Wearables: [Watch, "orange"],
-  Accessories: [Battery, "green"],
-  Networking: [Router, "teal"],
-  Home: [Fan, "purple"],
+const categoryIcons: Record<string, LucideIcon> = {
+  Phones: Smartphone,
+  Computing: Laptop,
+  Television: Tv,
+  Audio: Headphones,
+  Wearables: Watch,
+  Accessories: Battery,
+  Networking: Router,
+  Home: Fan,
 };
 
+export function ProductIcon({ category, size }: { category: string; size: number }) {
+  const Icon = categoryIcons[category] ?? Package;
+  return <Icon size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
 export function ProductTile({ category }: { category: string }) {
-  const [icon, tint] = categoryIcons[category] ?? [Package, "gray"];
-  return <Tile icon={icon} tint={tint} />;
+  return <Tile icon={categoryIcons[category] ?? Package} />;
 }
 
 export function Row({
@@ -87,7 +91,6 @@ export function Row({
   end?: ReactNode;
   onClick?: () => void;
 }) {
-  const className = `row${icon ? " has-icon" : ""}`;
   const inner = (
     <>
       {icon}
@@ -100,11 +103,11 @@ export function Row({
     </>
   );
   return onClick ? (
-    <button type="button" className={className} onClick={onClick}>
+    <button type="button" className="row" onClick={onClick}>
       {inner}
     </button>
   ) : (
-    <div className={className}>{inner}</div>
+    <div className="row">{inner}</div>
   );
 }
 
@@ -112,11 +115,13 @@ export function Metric({
   label,
   value,
   note,
+  viz,
   onClick,
 }: {
   label: string;
   value: string;
   note: ReactNode;
+  viz?: ReactNode;
   onClick?: () => void;
 }) {
   const inner = (
@@ -124,6 +129,11 @@ export function Metric({
       <small>{label}</small>
       <span className="value">{value}</span>
       <small>{note}</small>
+      {viz ? (
+        <span className="viz" aria-hidden="true">
+          {viz}
+        </span>
+      ) : null}
     </>
   );
   return onClick ? (

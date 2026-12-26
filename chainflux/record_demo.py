@@ -19,6 +19,7 @@ from chainflux.core.config import Settings
 
 def demo_paths(catalog: dict) -> list[str]:
     paths = ["/api/catalog", "/api/overview", "/api/demand", "/api/suppliers", "/api/briefs"]
+    paths.append("/api/inbound")
     places = ["all"] + [w["id"] for w in catalog["warehouses"]]
     paths += [
         f"/api/demand/{p['id']}?warehouse={place}" for p in catalog["products"] for place in places
