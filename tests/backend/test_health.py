@@ -7,21 +7,20 @@ dependencies are installed.
 from collections.abc import Iterator
 
 import pytest
-from fastapi.testclient import TestClient
-
 from chainflux.api.app import create_app
 from chainflux.api.errors import AppError
 from chainflux.core.config import Settings
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    application = create_app(Settings(environment="test"))
+    application = create_app(Settings(environment="test", database_url="sqlite://", web_dist=""))
     with TestClient(application) as test_client:
         yield test_client
 
 
-def test_health_reports_process_only(client: TestClient) -> None:
+def test_health_reports_process_and_database(client: TestClient) -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
@@ -31,7 +30,7 @@ def test_health_reports_process_only(client: TestClient) -> None:
     assert body["environment"] == "test"
     assert body["checks"] == {"api": "ok"}
     assert body["dependencies"] == {
-        "database": "not_configured",
+        "database": "ok",
         "redis": "not_configured",
     }
 
@@ -51,7 +50,7 @@ def test_unknown_route_returns_json_error(client: TestClient) -> None:
 
 
 def test_app_error_uses_public_code() -> None:
-    application = create_app(Settings())
+    application = create_app(Settings(database_url="sqlite://", web_dist=""))
 
     @application.get("/_raise")
     def raise_conflict() -> None:
@@ -68,7 +67,7 @@ def test_app_error_uses_public_code() -> None:
 
 
 def test_unexpected_error_hides_exception_text() -> None:
-    application = create_app(Settings())
+    application = create_app(Settings(database_url="sqlite://", web_dist=""))
 
     @application.get("/_crash")
     def crash() -> None:

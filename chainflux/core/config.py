@@ -1,7 +1,7 @@
 """Environment-backed settings.
 
-Database and Redis are intentionally absent. Those services are not part of
-this foundation, and a setting with no implementation would imply connectivity.
+Redis is intentionally absent. It is not part of the platform, and a setting
+with no implementation would imply connectivity.
 """
 
 from functools import lru_cache
@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
+    database_url: str = "sqlite:///./chainflux.db"
+    # Built web app to serve from the API process. Skipped when it does not exist.
+    web_dist: str = "apps/web/dist"
 
     @property
     def cors_origin_list(self) -> list[str]:

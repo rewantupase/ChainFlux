@@ -3,15 +3,18 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from chainflux import __version__
 from chainflux.api.errors import register_exception_handlers
 from chainflux.api.routes import api_router
 from chainflux.core.config import Settings, get_settings
 from chainflux.core.logging import configure_logging
+from chainflux.data.store import DecisionStore
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +23,9 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     logger.info("Starting %s %s (%s)", settings.app_name, __version__, settings.environment)
+    app.state.store.prepare()
     yield
+    app.state.store.close()
     logger.info("Stopping %s", settings.app_name)
 
 
@@ -31,10 +36,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="ChainFlux API",
         version=active_settings.api_version,
-        summary="Foundation API for the ChainFlux supply-chain intelligence platform.",
+        summary="API for the ChainFlux supply-chain intelligence platform.",
         lifespan=lifespan,
     )
     app.state.settings = active_settings
+    app.state.store = DecisionStore(active_settings.database_url)
 
     if active_settings.cors_origin_list:
         app.add_middleware(
@@ -47,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_router)
+    if active_settings.web_dist and Path(active_settings.web_dist, "index.html").is_file():
+        app.mount("/", StaticFiles(directory=active_settings.web_dist, html=True), name="web")
     return app
 
 

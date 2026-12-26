@@ -20,7 +20,7 @@ class HealthChecks(BaseModel):
 
 
 class HealthDependencies(BaseModel):
-    database: str = Field(description="not_configured until PostgreSQL is introduced.")
+    database: str = Field(description="ok, or unavailable when a query fails.")
     redis: str = Field(description="not_configured until Redis is introduced.")
 
 

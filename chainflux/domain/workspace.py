@@ -1,6 +1,7 @@
 """Demo workspace identity.
 
-NovaMart is fictional. This module does not load operational data.
+NovaMart is fictional. Its synthetic operating
+records are generated in `chainflux.data.novamart`.
 """
 
 from dataclasses import dataclass

@@ -11,6 +11,7 @@ __pycache__/
 htmlcov/
 dist/
 build/
+*.db
 
 # Secrets and local environment
 .env
@@ -23,6 +24,8 @@ apps/web/.env.*.local
 # Frontend
 node_modules/
 apps/web/dist/
+apps/web/dist-demo/
+apps/web/demo-public/
 apps/web/node_modules/
 *.tsbuildinfo
 

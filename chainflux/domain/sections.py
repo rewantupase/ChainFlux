@@ -1,8 +1,7 @@
 """Stable identifiers for product sections.
 
 The web shell uses the same ids in `apps/web/src/sections.ts`.
-These identifiers describe navigation only. They do not imply that an
-analytical engine exists.
+Engines and alerts use them to say where a figure can be inspected.
 """
 
 from enum import StrEnum

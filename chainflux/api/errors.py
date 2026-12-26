@@ -50,9 +50,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         return error_response(status_code=exc.status_code, code=exc.code, message=exc.message)
 
     @app.exception_handler(StarletteHTTPException)
-    async def handle_http_exception(
-        _request: Request, exc: StarletteHTTPException
-    ) -> JSONResponse:
+    async def handle_http_exception(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
         message = exc.detail if isinstance(exc.detail, str) else "Request failed"
         code = "not_found" if exc.status_code == 404 else "http_error"
         return error_response(status_code=exc.status_code, code=code, message=message)
